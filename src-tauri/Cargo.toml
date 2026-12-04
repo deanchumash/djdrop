@@ -25,7 +25,7 @@ url = "2"
 which = "6"
 anyhow = "1"
 dirs = "5"
-aubio-rs = "0.2"
+aubio-rs = { version = "0.2", features = ["bindgen"] }
 rustfft = "6"
 reqwest = { version = "0.12", features = ["json", "cookies"] }
 
