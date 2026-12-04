@@ -118,20 +118,34 @@ pub fn run() {
                 native_circle::run(app_h);
             });
 
-            // Panels window: opaque, decoration-free popup, starts hidden.
-            tauri::WebviewWindowBuilder::new(
+            // Windows uses the hidden popup controlled by the native circle.
+            // Other platforms need a normal visible window because the circle
+            // is implemented with Win32 APIs.
+            let panels = tauri::WebviewWindowBuilder::new(
                 app,
                 "panels",
                 tauri::WebviewUrl::App("index.html".into()),
             )
             .title("djdrop")
-            .inner_size(PANELS_W, PANELS_H)
-            .decorations(false)
-            .always_on_top(true)
-            .resizable(false)
-            .skip_taskbar(true)
-            .visible(false)
-            .build()?;
+            .inner_size(PANELS_W, PANELS_H);
+
+            #[cfg(windows)]
+            let panels = panels
+                .decorations(false)
+                .always_on_top(true)
+                .resizable(false)
+                .skip_taskbar(true)
+                .visible(false);
+
+            #[cfg(not(windows))]
+            let panels = panels
+                .decorations(true)
+                .always_on_top(false)
+                .resizable(true)
+                .skip_taskbar(false)
+                .visible(true);
+
+            panels.build()?;
 
             Ok(())
         })
